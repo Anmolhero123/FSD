@@ -1,4 +1,55 @@
+<?php
+  require_once 'functions.php';
+  require_once 'functions.php'; // second call: no error, because of require_once
 
+  // Repeated card layout stored as data: each course is its own array
+  $featuredCourses = [
+    [
+      "title" => "Computer Science",
+      "description" => "Understand computers, programming and the technology around us.",
+      "image" => "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=700&q=80",
+      "alt" => "Computer circuit board and electronic components",
+      "link" => "https://www.geeksforgeeks.org/",
+      "category" => [
+        "Name" => "TECHNOLOGY",
+        "Color" => "blue",
+        "Level" => "Beginner",
+        "Length" => 6
+      ]
+    ],
+    [
+      "title" => "Science & Research",
+      "description" => "Explore scientific concepts and discover how the world works.",
+      "image" => "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=700&q=80",
+      "alt" => "Digital globe representing science and technology",
+      "link" => "https://www.khanacademy.org/",
+      "category" => [
+        "Name" => "SCIENCE",
+        "Color" => "purple",
+        "Level" => "Intermediate",
+        "Length" => 8
+      ]
+    ],
+    [
+      "title" => "Business Studies",
+      "description" => "Learn about management, economics and entrepreneurship.",
+      "image" => "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=700&q=80",
+      "alt" => "Notebook and documents arranged on a study desk",
+      "link" => "https://www.coursera.org/",
+      "category" => [
+        "Name" => "BUSINESS",
+        "Color" => "orange",
+        "Level" => "Beginner",
+        "Length" => 5
+      ]
+    ]
+  ];
+
+  // Function calls (the logic lives in functions.php)
+  $beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
+  $courseSummaries = getCourseSummaries($featuredCourses);
+  $totalWeeks      = getTotalWeeks($featuredCourses);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -87,7 +138,7 @@
 
             <div class="main-content">
 
-                <!-- Courses -->
+                <!-- Courses (printed with foreach) -->
                 <section id="courses" class="content-section">
                     <div class="section-heading">
                         <div>
@@ -99,46 +150,66 @@
                     </div>
 
                     <div class="course-grid">
-
+                        <?php foreach ($featuredCourses as $course): ?>
                         <article class="course-card">
-                            <img
-                                src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=700&q=80"
-                                alt="Computer circuit board and electronic components">
+                            <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>">
 
                             <div class="course-info">
-                                <span class="category blue">TECHNOLOGY</span>
-                                <h3>Computer Science</h3>
-                                <p>Understand computers, programming and the technology around us.</p>
-                                <a href="https://www.geeksforgeeks.org/" target="_blank">Start learning ↗</a>
+                                <span class="category <?= $course["category"]["Color"] ?>"><?= $course["category"]["Name"] ?></span>
+                                <h3><?= $course["title"] ?></h3>
+                                <p><?= $course["description"] ?></p>
+                                <a href="<?= $course["link"] ?>" target="_blank">Start learning ↗</a>
                             </div>
                         </article>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
 
+
+                <!-- Beginner Courses (array_filter via getCoursesByLevel) -->
+                <section id="beginner" class="content-section">
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">START HERE</span>
+                            <h2>Beginner courses</h2>
+                            <p>New to learning? These are the perfect first step.</p>
+                        </div>
+                    </div>
+
+                    <div class="course-grid">
+                        <?php foreach ($beginnerCourses as $course): ?>
                         <article class="course-card">
-                            <img
-                                src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=700&q=80"
-                                alt="Digital globe representing science and technology">
+                            <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>">
 
                             <div class="course-info">
-                                <span class="category purple">SCIENCE</span>
-                                <h3>Science & Research</h3>
-                                <p>Explore scientific concepts and discover how the world works.</p>
-                                <a href="https://www.khanacademy.org/" target="_blank">Start learning ↗</a>
+                                <span class="category <?= $course["category"]["Color"] ?>"><?= $course["category"]["Name"] ?></span>
+                                <h3><?= $course["title"] ?></h3>
+                                <p><?= $course["description"] ?></p>
+                                <a href="<?= $course["link"] ?>" target="_blank">Start learning ↗</a>
                             </div>
                         </article>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
 
-                        <article class="course-card">
-                            <img
-                                src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=700&q=80"
-                                alt="Notebook and documents arranged on a study desk">
 
-                            <div class="course-info">
-                                <span class="category orange">BUSINESS</span>
-                                <h3>Business Studies</h3>
-                                <p>Learn about management, economics and entrepreneurship.</p>
-                                <a href="https://www.coursera.org/" target="_blank">Start learning ↗</a>
-                            </div>
-                        </article>
+                <!-- Course at a glance (array_map) + Total study time (array_reduce) -->
+                <section id="glance" class="content-section">
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">QUICK OVERVIEW</span>
+                            <h2>Course at a glance</h2>
+                            <p>Every course and how long it takes.</p>
+                        </div>
+                    </div>
 
+                    <div class="sidebar-card">
+                        <ul class="tips-list">
+                            <?php foreach ($courseSummaries as $summary): ?>
+                                <li><?= $summary ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                        <?php echo "<p style=\"margin-top:15px;color:var(--blue);font-size:13px;\">Total study time: " . $totalWeeks . " weeks</p>"; ?>
                     </div>
                 </section>
 
